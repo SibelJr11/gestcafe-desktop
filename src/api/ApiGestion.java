@@ -23,6 +23,10 @@ final class ApiGestion {
         return enviar("PUT", ruta, null);
     }
 
+    static HttpResponse<String> put(String ruta, String json) throws Exception {
+        return enviar("PUT", ruta, json);
+    }
+
     static String codificar(String valor) {
         return URLEncoder.encode(valor, StandardCharsets.UTF_8).replace("+", "%20");
     }

@@ -1,181 +1,190 @@
 package vista;
 
 import api.FincasApi;
-import sesion.Sesion;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import componentes.CuadriculaFincas;
+import java.awt.Color;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.beans.Beans;
 import java.net.http.HttpResponse;
-import javax.swing.SwingWorker;
-import javax.swing.JOptionPane;
+import java.time.Year;
+import java.time.ZoneId;
+import javax.swing.JPanel;
+import sesion.Sesion;
+import utils.TrabajoSwing;
 
-public class PanelFincas extends javax.swing.JPanel {
+public class PanelFincas extends JPanel {
 
-    
+    private boolean iniciado;
+
     public PanelFincas() {
         initComponents();
-        pnlTargetas.setLayout(
-          new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 20)
-        );
-
-        getFincas();
-    }
-    
-    private void mostrarFincas(JsonArray fincas) {
-
-    pnlTargetas.removeAll();
-
-    for (JsonElement elemento : fincas) {
-
-        JsonObject finca = elemento.getAsJsonObject();
-
-        TarjetaFinca tarjeta = new TarjetaFinca(finca);
-
-        pnlTargetas.add(tarjeta);
+        configurarVista();
     }
 
-    pnlTargetas.revalidate();
-    pnlTargetas.repaint();
-}
-    
+    private void configurarVista() {
+        pnlTargetas.setLayout(new CuadriculaFincas());
+        scrollFincas.setBorder(null);
+        scrollFincas.getViewport().setBackground(Color.WHITE);
+        scrollFincas.getVerticalScrollBar().setUnitIncrement(20);
+        scrollFincas.getViewport().addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                pnlTargetas.revalidate();
+                pnlTargetas.repaint();
+            }
+        });
+        lblCopyright.setText("COPYRIGHT © "
+                + Year.now(ZoneId.of("America/Bogota")).getValue() + " GESTCAFÉ");
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        if (!iniciado && !Beans.isDesignTime()) {
+            iniciado = true;
+            getFincas();
+            // La imagen original de React se descarga una sola vez en segundo plano.
+            TrabajoSwing.ejecutar(TarjetaFinca::cargarFondoWeb,
+                    disponible -> pnlTargetas.repaint(), error -> {});
+        }
+    }
+
     private void getFincas() {
-
-    JsonObject usuario = Sesion.getUsuario();
-
-    String rol = usuario.get("rol").getAsString();
-    String id = usuario.get("no_identificacion").getAsString();
-
-    new SwingWorker<HttpResponse<String>, Void>() {
-
-        @Override
-        protected HttpResponse<String> doInBackground() throws Exception {
-
-            if (rol.equals("PROPIETARIO")) {
-                return FincasApi.getFincasPorIdPropietario(id);
-            } else {
-                return FincasApi.getFincasPorIdAdministrador(id);
-            }
+        JsonObject usuario = Sesion.getUsuario();
+        if (usuario == null || texto(usuario, "no_identificacion").isBlank()) {
+            mostrarEstado("Inicia sesión para consultar tus fincas.");
+            return;
         }
 
-        @Override
-        protected void done() {
-            try {
-                HttpResponse<String> response = get();
+        String rol = texto(usuario, "rol");
+        String id = texto(usuario, "no_identificacion");
+        mostrarEstado("Cargando fincas...");
 
-                if (response.statusCode() == 200) {
+        TrabajoSwing.ejecutar(() -> consultarFincas(rol, id), this::mostrarFincas,
+                error -> mostrarEstado(TrabajoSwing.mensaje(error)));
+    }
 
-                    JsonObject data = JsonParser.parseString(
-                            response.body()).getAsJsonObject();
+    private JsonArray consultarFincas(String rol, String id) throws Exception {
+        HttpResponse<String> respuesta = "PROPIETARIO".equals(rol)
+                ? FincasApi.getFincasPorIdPropietario(id)
+                : FincasApi.getFincasPorIdAdministrador(id);
 
-                    JsonArray fincas = data.getAsJsonArray("data");
-
-                    mostrarFincas(fincas);
-
-                } else {
-                    JOptionPane.showMessageDialog(
-                            PanelFincas.this, "Error al consultar fincas");
-                }
-
-            } catch (Exception e) {
-                JOptionPane.showMessageDialog(
-                        PanelFincas.this, "Error al cargar las fincas");
-            }
+        if (respuesta.statusCode() < 200 || respuesta.statusCode() >= 300) {
+            throw new IllegalStateException("No se pudieron consultar las fincas.");
         }
 
-    }.execute();
-}
+        JsonObject json = JsonParser.parseString(respuesta.body()).getAsJsonObject();
+        JsonElement datos = json.get("data");
+        if (datos == null || !datos.isJsonArray()) {
+            throw new IllegalStateException("No se recibió la lista de fincas.");
+        }
+        return datos.getAsJsonArray();
+    }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
+    private void mostrarFincas(JsonArray fincas) {
+        pnlTargetas.removeAll();
+        for (JsonElement elemento : fincas) {
+            if (!elemento.isJsonObject()) continue;
+            JsonObject finca = elemento.getAsJsonObject();
+            if (!texto(finca, "id_finca").isBlank()) {
+                pnlTargetas.add(new TarjetaFinca(finca));
+            }
+        }
+        mostrarEstado(pnlTargetas.getComponentCount() == 0
+                ? "No tienes fincas asignadas." : "");
+        pnlTargetas.revalidate();
+        pnlTargetas.repaint();
+    }
+
+    private void mostrarEstado(String mensaje) {
+        lblEstado.setText(mensaje);
+        lblEstado.setToolTipText(mensaje.isBlank() ? null : mensaje);
+        lblEstado.setVisible(!mensaje.isBlank());
+        revalidate();
+        repaint();
+    }
+
+    private String texto(JsonObject objeto, String clave) {
+        JsonElement dato = objeto.get(clave);
+        return dato != null && dato.isJsonPrimitive() ? dato.getAsString() : "";
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-
-        jRadioButton1 = new javax.swing.JRadioButton();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
+        lblTitulo = new javax.swing.JLabel();
+        lblInstruccion = new javax.swing.JLabel();
+        lblEstado = new javax.swing.JLabel();
         pnlTargetas = new javax.swing.JPanel();
-
-        jRadioButton1.setText("jRadioButton1");
+        scrollFincas = new javax.swing.JScrollPane();
+        lblCopyright = new javax.swing.JLabel();
+        lblDesarrollo = new javax.swing.JLabel();
+        lblColombia = new javax.swing.JLabel();
+        pnlFooter = new javax.swing.JPanel();
 
         setBackground(new java.awt.Color(255, 255, 255));
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("Mis fincas cafeteras");
-
-        jLabel2.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jLabel2.setText("Selecciona o haz clic en la finca que deseas gestionar.   ");
-
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setText("Hecho con ❤️ en Colombia");
-
-        jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel4.setText("Desarrollado por Sibel Dev 11");
-
-        jLabel5.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel5.setText("Copyright © 2026 GestCafé");
-
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(32, 16, 24, 16));
+        setPreferredSize(new java.awt.Dimension(1366, 613));
+        lblTitulo.setFont(new java.awt.Font("Segoe UI Semibold", 0, 24));
+        lblTitulo.setForeground(new java.awt.Color(27, 27, 27));
+        lblTitulo.setText("Mis fincas cafeteras");
+        lblTitulo.setHorizontalAlignment(0);
+        lblInstruccion.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        lblInstruccion.setForeground(new java.awt.Color(63, 63, 63));
+        lblInstruccion.setText("Selecciona o haz clic en la finca que deseas gestionar.");
+        lblEstado.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        lblEstado.setForeground(new java.awt.Color(94, 94, 94));
+        lblEstado.setText("Cargando fincas...");
         pnlTargetas.setBackground(new java.awt.Color(255, 255, 255));
-
+        scrollFincas.setHorizontalScrollBarPolicy(31);
+        scrollFincas.setOpaque(false);
+        lblCopyright.setFont(new java.awt.Font("Segoe UI Semibold", 0, 12));
+        lblCopyright.setForeground(new java.awt.Color(27, 27, 27));
+        lblCopyright.setText("COPYRIGHT © 2026 GESTCAFÉ");
+        lblCopyright.setHorizontalAlignment(0);
+        lblDesarrollo.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        lblDesarrollo.setForeground(new java.awt.Color(63, 63, 63));
+        lblDesarrollo.setText("<html>Desarrollado por <b>Sibel Dev 11</b></html>");
+        lblDesarrollo.setHorizontalAlignment(0);
+        lblColombia.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        lblColombia.setForeground(new java.awt.Color(94, 94, 94));
+        lblColombia.setText("<html>Hecho con <font color='#c71919'>♥</font> en Colombia</html>");
+        lblColombia.setHorizontalAlignment(0);
+        pnlFooter.setBackground(new java.awt.Color(255, 255, 255));
+        pnlTargetas.setLayout(new java.awt.BorderLayout());
+        scrollFincas.setViewportView(pnlTargetas);
+        javax.swing.GroupLayout pnlFooterLayout = new javax.swing.GroupLayout(pnlFooter);
+        pnlFooter.setLayout(pnlFooterLayout);
+        pnlFooterLayout.setHorizontalGroup(
+            pnlFooterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(lblCopyright, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(lblDesarrollo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(lblColombia, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        pnlFooterLayout.setVerticalGroup(
+            pnlFooterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addGroup(pnlFooterLayout.createSequentialGroup().addComponent(lblCopyright, 17, 17, 17).addComponent(lblDesarrollo, 17, 17, 17).addComponent(lblColombia, 17, 17, 17))
+        );
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                .addContainerGap())
-            .addGroup(layout.createSequentialGroup()
-                .addGap(23, 23, 23)
-                .addComponent(pnlTargetas, javax.swing.GroupLayout.DEFAULT_SIZE, 570, Short.MAX_VALUE)
-                .addContainerGap(23, Short.MAX_VALUE))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(39, 39, 39)
-                .addComponent(jLabel2)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(lblTitulo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(lblInstruccion, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(lblEstado, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(scrollFincas, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(pnlFooter, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(23, 23, 23)
-                .addComponent(jLabel1)
-                .addGap(24, 24, 24)
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(pnlTargetas, javax.swing.GroupLayout.DEFAULT_SIZE, 152, Short.MAX_VALUE)
-                .addGap(33, 33, 33)
-                .addComponent(jLabel5)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel3)
-                .addContainerGap())
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addGroup(layout.createSequentialGroup().addComponent(lblTitulo, 32, 32, 32).addGap(16, 16, 16).addComponent(lblInstruccion, 20, 20, 20).addGap(24, 24, 24).addComponent(lblEstado, 0, 24, javax.swing.GroupLayout.PREFERRED_SIZE).addComponent(scrollFincas, 0, 300, Short.MAX_VALUE).addGap(16, 16, 16).addComponent(pnlFooter, 51, 51, 51))
         );
     }// </editor-fold>//GEN-END:initComponents
 
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JRadioButton jRadioButton1;
+    private javax.swing.JLabel lblTitulo;
+    private javax.swing.JLabel lblInstruccion;
+    private javax.swing.JLabel lblEstado;
     private javax.swing.JPanel pnlTargetas;
+    private javax.swing.JScrollPane scrollFincas;
+    private javax.swing.JLabel lblCopyright;
+    private javax.swing.JLabel lblDesarrollo;
+    private javax.swing.JLabel lblColombia;
+    private javax.swing.JPanel pnlFooter;
     // End of variables declaration//GEN-END:variables
 }

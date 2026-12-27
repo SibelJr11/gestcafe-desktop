@@ -1,0 +1,184 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+  <Properties>
+    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+      <Color red="E5" green="E7" blue="EB" type="rgb" />
+    </Property>
+    <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+      <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
+        <EmptyBorder top="32" left="24" bottom="24" right="24" />
+      </Border>
+    </Property>
+  </Properties>
+  <AuxValues>
+    <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0" />
+    <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true" />
+    <AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1" />
+    <AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="3" />
+    <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2" />
+  </AuxValues>
+  <Layout>
+    <DimensionLayout dim="0">
+      <Group type="103" groupAlignment="0" attributes="0">
+        <Group type="102" attributes="0">
+          <Component id="lblTitulo" min="0" pref="-1" max="32767" attributes="0" />
+          <EmptySpace min="16" pref="16" max="16" attributes="0" />
+          <Component id="btnNueva" min="135" pref="135" max="135" attributes="0" />
+        </Group>
+        <Component id="scrollFincas" min="0" pref="1078" max="32767" attributes="0" />
+      </Group>
+    </DimensionLayout>
+    <DimensionLayout dim="1">
+      <Group type="103" groupAlignment="0" attributes="0">
+        <Group type="102" attributes="0">
+          <Group type="103" groupAlignment="2" attributes="0">
+            <Component id="lblTitulo" min="32" pref="32" max="32" attributes="0" />
+            <Component id="btnNueva" min="48" pref="48" max="48" attributes="0" />
+          </Group>
+          <EmptySpace min="24" pref="24" max="24" attributes="0" />
+          <Component id="scrollFincas" min="0" pref="350" max="32767" attributes="0" />
+        </Group>
+      </Group>
+    </DimensionLayout>
+  </Layout>
+  <SubComponents>
+    <Component class="javax.swing.JLabel" name="lblTitulo">
+      <Properties>
+        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+          <Font name="Segoe UI Semibold" size="24" style="0" />
+        </Property>
+        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+          <Color red="1B" green="1B" blue="1B" type="rgb" />
+        </Property>
+        <Property name="text" type="java.lang.String" value="Mis fincas" />
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JButton" name="btnNueva">
+      <Properties>
+        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+          <Font name="Segoe UI" size="14" style="1" />
+        </Property>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+          <Color red="1A" green="4D" blue="2E" type="rgb" />
+        </Property>
+        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+          <Color red="F4" green="E3" blue="C0" type="rgb" />
+        </Property>
+        <Property name="text" type="java.lang.String" value="Nueva finca" />
+        <Property name="focusPainted" type="boolean" value="false" />
+        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+          <Image iconType="3" name="/images/fincas/nueva.png" />
+        </Property>
+        <Property name="iconTextGap" type="int" value="4" />
+      </Properties>
+    </Component>
+    <Container class="javax.swing.JScrollPane" name="scrollFincas">
+      <Properties>
+        <Property name="horizontalScrollBarPolicy" type="int" value="30" />
+        <Property name="opaque" type="boolean" value="false" />
+      </Properties>
+      <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout" />
+      <SubComponents>
+        <Container class="javax.swing.JPanel" name="pnlLista">
+          <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color red="E5" green="E7" blue="EB" type="rgb" />
+            </Property>
+          </Properties>
+          <Layout>
+            <DimensionLayout dim="0">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Component id="pnlTarjetas" min="0" pref="-1" max="32767" attributes="0" />
+                <Component id="pnlEstado" min="0" pref="-1" max="32767" attributes="0" />
+              </Group>
+            </DimensionLayout>
+            <DimensionLayout dim="1">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" attributes="0">
+                  <Component id="pnlTarjetas" min="0" pref="-1" max="-2" attributes="0" />
+                  <Component id="pnlEstado" min="0" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace min="0" pref="0" max="32767" attributes="0" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+          </Layout>
+          <SubComponents>
+            <Container class="javax.swing.JPanel" name="pnlTarjetas">
+              <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color red="E5" green="E7" blue="EB" type="rgb" />
+                </Property>
+              </Properties>
+              <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
+                <Property name="rows" type="int" value="0" />
+                <Property name="columns" type="int" value="3" />
+                <Property name="horizontalGap" type="int" value="16" />
+                <Property name="verticalGap" type="int" value="16" />
+              </Layout>
+            </Container>
+            <Container class="javax.swing.JPanel" name="pnlEstado">
+              <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color red="E5" green="E7" blue="EB" type="rgb" />
+                </Property>
+              </Properties>
+              <Layout>
+                <DimensionLayout dim="0">
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Group type="102" attributes="0">
+                      <Component id="lblEstado" min="0" pref="-1" max="32767" attributes="0" />
+                      <EmptySpace min="12" pref="12" max="12" attributes="0" />
+                      <Component id="btnReintentar" min="110" pref="110" max="110" attributes="0" />
+                    </Group>
+                  </Group>
+                </DimensionLayout>
+                <DimensionLayout dim="1">
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Group type="102" attributes="0">
+                      <Group type="103" groupAlignment="2" attributes="0">
+                        <Component id="lblEstado" min="36" pref="36" max="36" attributes="0" />
+                        <Component id="btnReintentar" min="36" pref="36" max="36" attributes="0" />
+                      </Group>
+                    </Group>
+                  </Group>
+                </DimensionLayout>
+              </Layout>
+              <SubComponents>
+                <Component class="javax.swing.JLabel" name="lblEstado">
+                  <Properties>
+                    <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                      <Font name="Segoe UI" size="14" style="0" />
+                    </Property>
+                    <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color red="5E" green="5E" blue="5E" type="rgb" />
+                    </Property>
+                    <Property name="text" type="java.lang.String" value="Cargando fincas..." />
+                  </Properties>
+                </Component>
+                <Component class="javax.swing.JButton" name="btnReintentar">
+                  <Properties>
+                    <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                      <Font name="Segoe UI" size="13" style="1" />
+                    </Property>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color red="1A" green="4D" blue="2E" type="rgb" />
+                    </Property>
+                    <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color red="F4" green="E3" blue="C0" type="rgb" />
+                    </Property>
+                    <Property name="text" type="java.lang.String" value="Reintentar" />
+                    <Property name="focusPainted" type="boolean" value="false" />
+                  </Properties>
+                </Component>
+              </SubComponents>
+            </Container>
+          </SubComponents>
+        </Container>
+      </SubComponents>
+    </Container>
+  </SubComponents>
+</Form>

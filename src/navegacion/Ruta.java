@@ -7,5 +7,8 @@ public enum Ruta {
     FINCAS,
     INICIO,
     GESTION_DIARIA,
-    HISTORIAL_PAGOS
+    PRODUCCION_CAFE,
+    HISTORIAL_PAGOS,
+    MIS_FINCAS,
+    GRAFICOS
 }
