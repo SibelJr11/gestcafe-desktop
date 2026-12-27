@@ -8,6 +8,10 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import sesion.Sesion;
 import com.google.gson.JsonParser;
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 
 
 public class PanelLogin extends javax.swing.JPanel {
@@ -16,20 +20,58 @@ public class PanelLogin extends javax.swing.JPanel {
 public PanelLogin() {
     initComponents();
 
+    setOpaque(false);
+    setBorder(null);
+
+    txtUsuario.putClientProperty("JTextField.placeholderText", "Usuario");
+
+    txtPassword.putClientProperty("JTextField.placeholderText", "Contraseña");
+
+    txtPassword.putClientProperty("JPasswordField.showRevealButton", true);
+    
+    txtRecuperar.setFont(new java.awt.Font("Segoe UI", 0, 12));
+    
+    txtCrearUsuario.setFont(new java.awt.Font("Segoe UI", 0, 12));
+
+    txtPassword.setText("");
+
+    // Escalar logo
     javax.swing.ImageIcon logo =
-        (javax.swing.ImageIcon) lblLogo.getIcon();
+            (javax.swing.ImageIcon) lblLogo.getIcon();
 
     java.awt.Image imagen = logo.getImage()
-        .getScaledInstance(
-            100, 100,
-            java.awt.Image.SCALE_SMOOTH
-        );
-    
+            .getScaledInstance(
+                    100, 100,
+                    java.awt.Image.SCALE_SMOOTH);
+
     lblLogo.setIcon(new javax.swing.ImageIcon(imagen));
 }
 
-private Login ventana() {
-    return (Login) javax.swing.SwingUtilities
+@Override
+protected void paintComponent(Graphics g) {
+
+    super.paintComponent(g);
+
+    Graphics2D g2 = (Graphics2D) g.create();
+
+    g2.setRenderingHint(
+            RenderingHints.KEY_ANTIALIASING,
+            RenderingHints.VALUE_ANTIALIAS_ON);
+
+    g2.setColor(Color.WHITE);
+
+    g2.fillRoundRect(
+            0, 0,
+            getWidth(), getHeight(),
+            32, 32);
+
+    g2.dispose();
+}
+
+
+
+private VentanaPrincipal ventana() {
+    return (VentanaPrincipal) javax.swing.SwingUtilities
             .getWindowAncestor(this);
 }
 
@@ -66,7 +108,7 @@ private void login() {
                    + " " + usuario.get("apellidos").getAsString()
                 );
                
-                ventana().mostrarPanelFincas();
+                ventana().mostrarPanel(new PanelFincas(), false);
             }          
                 else {
                     JOptionPane.showMessageDialog( PanelLogin.this, response.body());
@@ -100,7 +142,6 @@ private void login() {
         txtCrearUsuario = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(255, 255, 255));
-        setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
         setToolTipText("");
         setPreferredSize(new java.awt.Dimension(384, 448));
 
@@ -109,30 +150,31 @@ private void login() {
         lblLogo.setPreferredSize(new java.awt.Dimension(100, 100));
 
         lblUsuario.setBackground(new java.awt.Color(63, 63, 63));
+        lblUsuario.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblUsuario.setText("Ingrese su usuario. ");
 
         lblPassword.setBackground(new java.awt.Color(63, 63, 63));
+        lblPassword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblPassword.setText("Ingrese su contraseña. ");
 
         txtUsuario.setBackground(new java.awt.Color(249, 250, 251));
+        txtUsuario.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         txtUsuario.addActionListener(this::txtUsuarioActionPerformed);
 
         txtPassword.setBackground(new java.awt.Color(249, 250, 251));
-        txtPassword.setText("jPasswordField1");
+        txtPassword.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
 
         btnIngresar.setBackground(new java.awt.Color(26, 77, 46));
-        btnIngresar.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        btnIngresar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnIngresar.setForeground(new java.awt.Color(244, 227, 192));
         btnIngresar.setText("Ingresar");
         btnIngresar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btnIngresar.addActionListener(this::btnIngresarActionPerformed);
 
         txtRecuperar.setBackground(new java.awt.Color(94, 94, 94));
-        txtRecuperar.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
         txtRecuperar.setText(" ¿Olvidaste tu contraseña?");
 
         txtCrearUsuario.setBackground(new java.awt.Color(94, 94, 94));
-        txtCrearUsuario.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
         txtCrearUsuario.setText("¿Eres nuevo? Crea tu usuario");
         txtCrearUsuario.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -145,21 +187,25 @@ private void login() {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(39, 39, 39)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                        .addGap(107, 107, 107)
-                        .addComponent(lblLogo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(lblPassword, javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblUsuario, javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
+                        .addGap(39, 39, 39)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                .addGap(107, 107, 107)
+                                .addComponent(lblLogo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(lblPassword, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblUsuario, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(txtPassword, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 301, Short.MAX_VALUE)
+                                .addComponent(txtUsuario, javax.swing.GroupLayout.Alignment.LEADING))
+                            .addComponent(btnIngresar, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 303, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(30, 30, 30)
                         .addComponent(txtRecuperar)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 63, Short.MAX_VALUE)
-                        .addComponent(txtCrearUsuario))
-                    .addComponent(txtPassword, javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtUsuario, javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnIngresar, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(37, Short.MAX_VALUE))
+                        .addGap(18, 18, 18)
+                        .addComponent(txtCrearUsuario)))
+                .addContainerGap(46, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -180,7 +226,7 @@ private void login() {
                     .addComponent(txtCrearUsuario))
                 .addGap(34, 34, 34)
                 .addComponent(btnIngresar, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(50, Short.MAX_VALUE))
+                .addContainerGap(46, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -207,7 +253,7 @@ private void login() {
     }//GEN-LAST:event_btnIngresarActionPerformed
 
     private void txtCrearUsuarioMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_txtCrearUsuarioMouseClicked
-       ventana().mostrarPanel(new PanelRegistroUsuario());
+       ventana().mostrarPanel(new PanelRegistroUsuario(),true);
     }//GEN-LAST:event_txtCrearUsuarioMouseClicked
 
 
