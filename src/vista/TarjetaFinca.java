@@ -18,10 +18,12 @@ public class TarjetaFinca extends javax.swing.JPanel {
     
      private final Image fondo;
      private final String idFinca;
+     private final String nombreFinca;
   
     public TarjetaFinca(JsonObject finca) {
         initComponents();
         this.idFinca = finca.get("id_finca").getAsString();
+        this.nombreFinca = finca.get("nombre").getAsString();
         
          setOpaque(false);
 
@@ -136,8 +138,8 @@ public class TarjetaFinca extends javax.swing.JPanel {
 
     private void formMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_formMouseClicked
        Sesion.setIdFinca(idFinca);
-       Navegacion.irA(Ruta.GESTION_DIARIA);
-       
+       Sesion.setNombreFinca(nombreFinca);
+       Navegacion.irA(Ruta.INICIO);     
                 
     }//GEN-LAST:event_formMouseClicked
 

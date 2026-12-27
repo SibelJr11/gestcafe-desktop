@@ -26,6 +26,7 @@ public VentanaPrincipal() {
     lblFondo.setLayout(new java.awt.GridBagLayout());
 
    PanelLogin panel = new PanelLogin();
+   
 
     lblFondo.add(panel);
 

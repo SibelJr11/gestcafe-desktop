@@ -6,5 +6,6 @@ public enum Ruta {
     REGISTRO_FINCA,
     FINCAS,
     INICIO,
-    GESTION_DIARIA
+    GESTION_DIARIA,
+    HISTORIAL_PAGOS
 }

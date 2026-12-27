@@ -8,6 +8,7 @@ import vista.PanelRegistroFinca;
 import vista.PanelFincas;
 import vista.PanelInicio;
 import vista.PanelGestionDiaria;
+import vista.PanelHistorial;
 
 public final class Navegacion {
 
@@ -45,6 +46,9 @@ public final class Navegacion {
 
             case GESTION_DIARIA ->
                 ventana.mostrarPanel(new PanelGestionDiaria(), false);
+
+            case HISTORIAL_PAGOS ->
+                ventana.mostrarPanel(new PanelHistorial(), false);
         }
     }
 }

@@ -10,6 +10,7 @@ public class Sesion {
     private static JsonObject usuario;
     private static String token;
     private static String idFinca;
+    private static String nombreFinca;
     private static volatile int precioArroba = 10000;
     private static final PropertyChangeSupport CAMBIOS = new PropertyChangeSupport(Sesion.class);
     
@@ -30,6 +31,8 @@ public class Sesion {
     public static void cerrarSesion() {
         usuario = null;
         token = null;
+        idFinca = null;
+        nombreFinca = null;
     }
 
 
@@ -49,6 +52,14 @@ public class Sesion {
       return idFinca;
     }
     
+    public static void setNombreFinca(String nombre) {
+        nombreFinca = nombre;
+    }
+
+    public static String getNombreFinca() {
+        return nombreFinca;
+    }
+
     public static void setPrecioArroba(int precio) {
        precioArroba = precio;
     }
