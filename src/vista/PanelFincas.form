@@ -44,7 +44,7 @@
           <Component id="lblEstado" min="0" pref="24" max="-2" attributes="0" />
           <Component id="scrollFincas" min="0" pref="300" max="32767" attributes="0" />
           <EmptySpace min="16" pref="16" max="16" attributes="0" />
-          <Component id="pnlFooter" min="51" pref="51" max="51" attributes="0" />
+          <Component id="pnlFooter" min="34" pref="34" max="34" attributes="0" />
         </Group>
       </Group>
     </DimensionLayout>
@@ -111,7 +111,6 @@
         <DimensionLayout dim="0">
           <Group type="103" groupAlignment="0" attributes="0">
             <Component id="lblCopyright" min="0" pref="-1" max="32767" attributes="0" />
-            <Component id="lblDesarrollo" min="0" pref="-1" max="32767" attributes="0" />
             <Component id="lblColombia" min="0" pref="-1" max="32767" attributes="0" />
           </Group>
         </DimensionLayout>
@@ -119,7 +118,6 @@
           <Group type="103" groupAlignment="0" attributes="0">
             <Group type="102" attributes="0">
               <Component id="lblCopyright" min="17" pref="17" max="17" attributes="0" />
-              <Component id="lblDesarrollo" min="17" pref="17" max="17" attributes="0" />
               <Component id="lblColombia" min="17" pref="17" max="17" attributes="0" />
             </Group>
           </Group>
@@ -135,18 +133,6 @@
               <Color red="1B" green="1B" blue="1B" type="rgb" />
             </Property>
             <Property name="text" type="java.lang.String" value="COPYRIGHT © 2026 GESTCAFÉ" />
-            <Property name="horizontalAlignment" type="int" value="0" />
-          </Properties>
-        </Component>
-        <Component class="javax.swing.JLabel" name="lblDesarrollo">
-          <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Segoe UI" size="12" style="0" />
-            </Property>
-            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-              <Color red="3F" green="3F" blue="3F" type="rgb" />
-            </Property>
-            <Property name="text" type="java.lang.String" value="&lt;html&gt;Desarrollado por &lt;b&gt;Sibel Dev 11&lt;/b&gt;&lt;/html&gt;" />
             <Property name="horizontalAlignment" type="int" value="0" />
           </Properties>
         </Component>

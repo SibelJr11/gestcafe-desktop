@@ -1,6 +1,7 @@
 package sesion;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
@@ -32,7 +33,9 @@ public class Sesion {
         usuario = null;
         token = null;
         idFinca = null;
-        nombreFinca = null;
+        propietario = null;
+        setNombreFinca(null);
+        setPrecioArroba(10000);
     }
 
 
@@ -53,7 +56,9 @@ public class Sesion {
     }
     
     public static void setNombreFinca(String nombre) {
+        String anterior = nombreFinca;
         nombreFinca = nombre;
+        CAMBIOS.firePropertyChange("nombreFinca", anterior, nombre);
     }
 
     public static String getNombreFinca() {
@@ -61,7 +66,26 @@ public class Sesion {
     }
 
     public static void setPrecioArroba(int precio) {
+       int anterior = precioArroba;
        precioArroba = precio;
+       CAMBIOS.firePropertyChange("precioArroba", anterior, precio);
+    }
+
+    public static String getCampoUsuario(String campo) {
+        JsonElement valor = usuario == null ? null : usuario.get(campo);
+        return valor != null && valor.isJsonPrimitive() ? valor.getAsString() : "";
+    }
+
+    public static boolean esPropietario() {
+        return "PROPIETARIO".equals(getCampoUsuario("rol"));
+    }
+
+    public static void escucharNombreFinca(PropertyChangeListener listener) {
+        CAMBIOS.addPropertyChangeListener("nombreFinca", listener);
+    }
+
+    public static void dejarDeEscucharNombreFinca(PropertyChangeListener listener) {
+        CAMBIOS.removePropertyChangeListener("nombreFinca", listener);
     }
 
     public static void escucharPrecioArroba(PropertyChangeListener listener) {

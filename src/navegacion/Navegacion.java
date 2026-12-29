@@ -1,6 +1,7 @@
 package navegacion;
 
 import java.util.Objects;
+import sesion.Sesion;
 import vista.VentanaPrincipal;
 import vista.PanelLogin;
 import vista.PanelRegistroUsuario;
@@ -31,6 +32,22 @@ public final class Navegacion {
                     "La navegación no ha sido inicializada.");
         }
 
+        Objects.requireNonNull(ruta);
+        if (esModulo(ruta)) {
+            if (Sesion.getUsuario() == null) {
+                irA(Ruta.LOGIN);
+                return;
+            }
+            if (ruta == Ruta.MIS_FINCAS && !Sesion.esPropietario()) {
+                irA(Ruta.INICIO);
+                return;
+            }
+            if (Sesion.getIdFinca() == null || Sesion.getIdFinca().isBlank()) {
+                irA(Ruta.FINCAS);
+                return;
+            }
+        }
+
         switch (ruta) {
             case LOGIN ->
                 ventana.mostrarPanel(new PanelLogin(), true);
@@ -45,23 +62,30 @@ public final class Navegacion {
                 ventana.mostrarPanel(new PanelFincas(), false);
 
             case INICIO ->
-                ventana.mostrarPanel(new PanelInicio(), false);
+                ventana.mostrarModulo(new PanelInicio(), ruta);
 
             case GESTION_DIARIA ->
-                ventana.mostrarPanel(new PanelGestionDiaria(), false);
+                ventana.mostrarModulo(new PanelGestionDiaria(), ruta);
             
             case PRODUCCION_CAFE ->
-                ventana.mostrarPanel(new PanelProduccionCafe(), false);
+                ventana.mostrarModulo(new PanelProduccionCafe(), ruta);
 
             case HISTORIAL_PAGOS ->
-                ventana.mostrarPanel(new PanelHistorial(), false);
+                ventana.mostrarModulo(new PanelHistorial(), ruta);
                 
             case MIS_FINCAS ->
-                ventana.mostrarPanel(new PanelMisFincas(), false);
+                ventana.mostrarModulo(new PanelMisFincas(), ruta);
                 
             case GRAFICOS ->
-                ventana.mostrarPanel(new PanelGraficos(), false);
+                ventana.mostrarModulo(new PanelGraficos(), ruta);
                 
         }
+    }
+    private static boolean esModulo(Ruta ruta) {
+        return switch (ruta) {
+            case INICIO, GESTION_DIARIA, PRODUCCION_CAFE, HISTORIAL_PAGOS,
+                    MIS_FINCAS, GRAFICOS -> true;
+            default -> false;
+        };
     }
 }

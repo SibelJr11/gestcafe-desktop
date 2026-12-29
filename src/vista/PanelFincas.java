@@ -48,9 +48,6 @@ public class PanelFincas extends JPanel {
         if (!iniciado && !Beans.isDesignTime()) {
             iniciado = true;
             getFincas();
-            // La imagen original de React se descarga una sola vez en segundo plano.
-            TrabajoSwing.ejecutar(TarjetaFinca::cargarFondoWeb,
-                    disponible -> pnlTargetas.repaint(), error -> {});
         }
     }
 
@@ -123,7 +120,6 @@ public class PanelFincas extends JPanel {
         pnlTargetas = new javax.swing.JPanel();
         scrollFincas = new javax.swing.JScrollPane();
         lblCopyright = new javax.swing.JLabel();
-        lblDesarrollo = new javax.swing.JLabel();
         lblColombia = new javax.swing.JLabel();
         pnlFooter = new javax.swing.JPanel();
 
@@ -147,10 +143,6 @@ public class PanelFincas extends JPanel {
         lblCopyright.setForeground(new java.awt.Color(27, 27, 27));
         lblCopyright.setText("COPYRIGHT © 2026 GESTCAFÉ");
         lblCopyright.setHorizontalAlignment(0);
-        lblDesarrollo.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        lblDesarrollo.setForeground(new java.awt.Color(63, 63, 63));
-        lblDesarrollo.setText("<html>Desarrollado por <b>Sibel Dev 11</b></html>");
-        lblDesarrollo.setHorizontalAlignment(0);
         lblColombia.setFont(new java.awt.Font("Segoe UI", 0, 12));
         lblColombia.setForeground(new java.awt.Color(94, 94, 94));
         lblColombia.setText("<html>Hecho con <font color='#c71919'>♥</font> en Colombia</html>");
@@ -161,10 +153,10 @@ public class PanelFincas extends JPanel {
         javax.swing.GroupLayout pnlFooterLayout = new javax.swing.GroupLayout(pnlFooter);
         pnlFooter.setLayout(pnlFooterLayout);
         pnlFooterLayout.setHorizontalGroup(
-            pnlFooterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(lblCopyright, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(lblDesarrollo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(lblColombia, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            pnlFooterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(lblCopyright, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(lblColombia, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         pnlFooterLayout.setVerticalGroup(
-            pnlFooterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addGroup(pnlFooterLayout.createSequentialGroup().addComponent(lblCopyright, 17, 17, 17).addComponent(lblDesarrollo, 17, 17, 17).addComponent(lblColombia, 17, 17, 17))
+            pnlFooterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addGroup(pnlFooterLayout.createSequentialGroup().addComponent(lblCopyright, 17, 17, 17).addComponent(lblColombia, 17, 17, 17))
         );
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -172,7 +164,7 @@ public class PanelFincas extends JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(lblTitulo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(lblInstruccion, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(lblEstado, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(scrollFincas, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE).addComponent(pnlFooter, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addGroup(layout.createSequentialGroup().addComponent(lblTitulo, 32, 32, 32).addGap(16, 16, 16).addComponent(lblInstruccion, 20, 20, 20).addGap(24, 24, 24).addComponent(lblEstado, 0, 24, javax.swing.GroupLayout.PREFERRED_SIZE).addComponent(scrollFincas, 0, 300, Short.MAX_VALUE).addGap(16, 16, 16).addComponent(pnlFooter, 51, 51, 51))
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addGroup(layout.createSequentialGroup().addComponent(lblTitulo, 32, 32, 32).addGap(16, 16, 16).addComponent(lblInstruccion, 20, 20, 20).addGap(24, 24, 24).addComponent(lblEstado, 0, 24, javax.swing.GroupLayout.PREFERRED_SIZE).addComponent(scrollFincas, 0, 300, Short.MAX_VALUE).addGap(16, 16, 16).addComponent(pnlFooter, 34, 34, 34))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -183,7 +175,6 @@ public class PanelFincas extends JPanel {
     private javax.swing.JPanel pnlTargetas;
     private javax.swing.JScrollPane scrollFincas;
     private javax.swing.JLabel lblCopyright;
-    private javax.swing.JLabel lblDesarrollo;
     private javax.swing.JLabel lblColombia;
     private javax.swing.JPanel pnlFooter;
     // End of variables declaration//GEN-END:variables

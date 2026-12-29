@@ -6,7 +6,6 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.TexturePaint;
 import java.awt.event.ActionEvent;
@@ -14,15 +13,10 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import javax.swing.AbstractAction;
@@ -36,17 +30,11 @@ import sesion.Sesion;
 
 public class TarjetaFinca extends JPanel {
 
-    private static final String IMAGEN_WEB =
-            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSX1uqGu7SZaAtCy1btlDXK8bAW-6TzhdyV-Q&s";
-    private static final BufferedImage FONDO_LOCAL = cargarFondoLocal();
-    private static volatile BufferedImage fondoWeb;
-    private static boolean imagenConsultada;
+    private static final BufferedImage FONDO = cargarFondo();
 
     private String idFinca;
     private String nombreFinca;
     private boolean hover;
-    private BufferedImage imagenEscalada;
-    private BufferedImage fuenteEscalada;
 
     // Constructor visual para NetBeans Design.
     public TarjetaFinca() {
@@ -61,32 +49,13 @@ public class TarjetaFinca extends JPanel {
         mostrarDatos(finca);
     }
 
-    private static BufferedImage cargarFondoLocal() {
-        try (var recurso = TarjetaFinca.class.getResourceAsStream("/images/home.jpg")) {
-            if (recurso == null) return null;
-            return ImageIO.read(new MemoryCacheImageInputStream(recurso));
+    private static BufferedImage cargarFondo() {
+        try (var recurso = TarjetaFinca.class.getResourceAsStream("/images/fincas/fondo-finca.jpg")) {
+            return recurso == null ? null
+                    : ImageIO.read(new MemoryCacheImageInputStream(recurso));
         } catch (IOException e) {
             return null;
         }
-    }
-
-    // Se invoca fuera del hilo de Swing. Todas las tarjetas comparten la misma imagen.
-    static synchronized boolean cargarFondoWeb() throws IOException, InterruptedException {
-        if (imagenConsultada) return fondoWeb != null;
-        imagenConsultada = true;
-
-        HttpClient cliente = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(4)).build();
-        HttpRequest peticion = HttpRequest.newBuilder(URI.create(IMAGEN_WEB))
-                .timeout(Duration.ofSeconds(5)).GET().build();
-        HttpResponse<byte[]> respuesta = cliente.send(peticion,
-                HttpResponse.BodyHandlers.ofByteArray());
-
-        if (respuesta.statusCode() == 200 && respuesta.body().length <= 2_000_000) {
-            fondoWeb = ImageIO.read(new MemoryCacheImageInputStream(
-                    new ByteArrayInputStream(respuesta.body())));
-        }
-        return fondoWeb != null;
     }
 
     private void mostrarDatos(JsonObject finca) {
@@ -172,10 +141,16 @@ public class TarjetaFinca extends JPanel {
             g2.fillRoundRect(0, i, ancho, alto, 24, 24);
         }
 
-        BufferedImage fuente = fondoWeb != null ? fondoWeb : FONDO_LOCAL;
-        if (fuente != null) {
-            prepararImagen(fuente, ancho, alto);
-            g2.setPaint(new TexturePaint(imagenEscalada, new Rectangle(0, 0, ancho, alto)));
+        if (FONDO != null) {
+            // Equivalente a object-cover de React: ocupar todo sin deformar.
+            double escala = Math.max(ancho / (double) FONDO.getWidth(),
+                    alto / (double) FONDO.getHeight());
+            double w = FONDO.getWidth() * escala;
+            double h = FONDO.getHeight() * escala;
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.setPaint(new TexturePaint(FONDO,
+                    new Rectangle2D.Double((ancho - w) / 2, (alto - h) / 2, w, h)));
         } else {
             g2.setColor(new Color(26, 77, 46));
         }
@@ -187,23 +162,6 @@ public class TarjetaFinca extends JPanel {
             g2.draw(new RoundRectangle2D.Float(1, 1, ancho - 2, alto - 2, 22, 22));
         }
         g2.dispose();
-    }
-
-    // Equivalente a object-fit: cover; conserva la proporción original de la fotografía.
-    private void prepararImagen(BufferedImage fuente, int ancho, int alto) {
-        if (fuente == fuenteEscalada && imagenEscalada != null
-                && imagenEscalada.getWidth() == ancho && imagenEscalada.getHeight() == alto) return;
-
-        fuenteEscalada = fuente;
-        imagenEscalada = new BufferedImage(ancho, alto, BufferedImage.TYPE_INT_RGB);
-        double escala = Math.max(ancho / (double) fuente.getWidth(),
-                alto / (double) fuente.getHeight());
-        int w = (int) Math.ceil(fuente.getWidth() * escala);
-        int h = (int) Math.ceil(fuente.getHeight() * escala);
-        Graphics2D g = imagenEscalada.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        g.drawImage(fuente, (ancho - w) / 2, (alto - h) / 2, w, h, null);
-        g.dispose();
     }
 
     @SuppressWarnings("unchecked")

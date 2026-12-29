@@ -8,9 +8,12 @@ import java.awt.Font;
 import java.awt.Insets;
 import javax.swing.JPanel;
 import navegacion.Navegacion;
+import navegacion.Ruta;
 
 
 public class VentanaPrincipal extends javax.swing.JFrame {
+
+    private Dashboard dashboard;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaPrincipal.class.getName());
 
@@ -63,6 +66,8 @@ public VentanaPrincipal() {
 
 public void mostrarPanel(JPanel panel, boolean conFondo) {
 
+    dashboard = null;
+
     if (conFondo) {
         lblFondo.removeAll();
         lblFondo.add(panel);
@@ -74,6 +79,18 @@ public void mostrarPanel(JPanel panel, boolean conFondo) {
     revalidate();
     repaint();
 }
+    public void mostrarModulo(JPanel panel, Ruta ruta) {
+        if (dashboard == null) {
+            dashboard = new Dashboard();
+            dashboard.mostrarModulo(panel, ruta);
+            setContentPane(dashboard);
+        } else {
+            dashboard.mostrarModulo(panel, ruta);
+        }
+        revalidate();
+        repaint();
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
