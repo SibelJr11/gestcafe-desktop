@@ -2,6 +2,7 @@ package vista;
 
 import api.SuscripcionesApi;
 import api.UsuariosApi;
+import componentes.VisibilidadPassword;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.awt.Color;
@@ -35,7 +36,7 @@ public class PanelRegistroUsuario extends javax.swing.JPanel {
 
         txtPassword.putClientProperty("JTextField.placeholderText", "Contraseña");
 
-        txtPassword.putClientProperty("JPasswordField.showRevealButton", true);
+        VisibilidadPassword.instalar(txtPassword);
 
         txtPassword.setText("");
     }

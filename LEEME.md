@@ -1,17 +1,17 @@
-# Tarjeta de finca — misma fotografía de React
+# GestCafe — Visibilidad de contraseña en el registro
 
-Se descargó el JPEG exacto que FarmsPage.jsx utiliza en su atributo img src:
-https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSX1uqGu7SZaAtCy1btlDXK8bAW-6TzhdyV-Q&s
+1. Cierra los formularios abiertos en NetBeans.
+2. Copia la carpeta `src` de este ZIP sobre la carpeta `src` de GestCafe, combinando las carpetas y reemplazando únicamente los archivos incluidos. No borres los demás archivos del proyecto.
+3. En NetBeans, ejecuta Clean and Build.
 
-Dimensiones: 297 × 170 píxeles. El archivo original se incluye sin modificar en src/images/fincas/fondo-finca.jpg.
+## Cambios
+- `PanelRegistroUsuario.java`: instala el ojo para mostrar y ocultar la contraseña, igual al login.
+- `componentes/VisibilidadPassword.java`: concentra la lógica de ambos formularios.
+- `PanelLogin.java`: utiliza el mismo componente reutilizable, conservando su comportamiento.
+- `images/login/`: mismos iconos de ojo y ojo tachado, con sus variantes hover y licencia.
 
-## Instalación
+No se modifican los archivos .form ni la lógica de autenticación o registro. Se utiliza la biblioteca FlatLaf que ya tiene el proyecto, sin dependencias adicionales.
 
-Cierra las pestañas de diseño de NetBeans, copia la carpeta src del ZIP sobre tu carpeta src existente y acepta reemplazar los archivos incluidos. Ejecuta Clean and Build, luego Run Project.
+Se comprobó la compilación de los formularios con FlatLaf 3.6.2 y dependencias de aplicación simuladas, y el funcionamiento de ambos botones en Swing: contraseña inicialmente oculta, mostrar y volver a ocultar sin cambiar su contenido. No se realizaron solicitudes al backend ni pruebas dentro del IDE.
 
-Cambios:
-- TarjetaFinca.java usa exclusivamente la fotografía descargada y conserva el recorte proporcional, las esquinas redondeadas, sombra, oscurecimiento, hover y navegación. El recurso se carga una vez para todas las tarjetas. Ya no utiliza home.jpg, HTTP ni imágenes escaladas en caché.
-- PanelFincas.java deja de invocar la descarga web. Incluye PanelFincas.form de la última actualización con el footer de dos etiquetas.
-- El diseño TarjetaFinca.form no cambia, ni PanelInicio ni Dashboard.
-
-La compilación y el renderizado de la tarjeta se probaron con Swing y dependencias de prueba locales, sin peticiones al backend. Se verificó que el JPEG se cargó y renderizó correctamente en dos tamaños. 
+Si has realizado otros cambios locales a PanelLogin.java desde la última versión, consérvalos y adapta únicamente la llamada de visibilidad a VisibilidadPassword.instalar(txtPassword).

@@ -2,6 +2,7 @@
 package vista;
 
 import api.UsuariosApi;
+import componentes.VisibilidadPassword;
 import com.google.gson.JsonObject;
 import java.net.http.HttpResponse;
 import javax.swing.JOptionPane;
@@ -27,7 +28,7 @@ public PanelLogin() {
 
     txtPassword.putClientProperty("JTextField.placeholderText", "Contraseña");
 
-    txtPassword.putClientProperty("JPasswordField.showRevealButton", true);
+    VisibilidadPassword.instalar(txtPassword);
     
     txtRecuperar.setFont(new java.awt.Font("Segoe UI", 0, 12));
     
